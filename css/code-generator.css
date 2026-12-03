@@ -10,3 +10,16 @@
 
 /* Keep the content studio aligned with the black / red / orange portfolio palette. */
 .generator-page{background:#fffaf6}.generator-page::before{background:radial-gradient(circle at 10% 15%,rgba(239,118,44,.15),transparent 27%),radial-gradient(circle at 90% 25%,rgba(206,47,47,.12),transparent 28%)}.generator-form,.output-panel{box-shadow:0 20px 55px rgba(30,14,8,.09),inset 0 1px 0 #fff}.type-switch{background:rgba(19,19,19,.045);border-color:rgba(19,19,19,.08)}.type-btn{color:#765f55}.type-btn.active{background:#111}.form-context{border-color:var(--orange);background:rgba(239,118,44,.08);color:#77564b}.form-context i{color:var(--orange)}.field label{color:#55453f}.field input,.field textarea,.field select{border-color:#e5d5cb}.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--orange);box-shadow:0 0 0 4px rgba(239,118,44,.12)}.field small{color:#806e65}.copy-btn{border-color:#e3d4ca}.output-panel pre{background:linear-gradient(145deg,#111,#2a1611);color:#ffcc9e}.generator-tip{border-color:#eadbd2;color:#806e65}
+
+
+/* Generator reliability and export controls. */
+.output-actions { display: flex; flex-wrap: wrap; gap: .8rem; }
+.copy-btn, .download-btn { display: inline-flex; align-items: center; justify-content: center; gap: .6rem; min-height: 42px; padding: 9px 13px; cursor: pointer; transition: .2s ease; }
+.download-btn { border: 1px solid rgba(216,50,45,.22); border-radius: 9px; background: #fff5ef; color: #b8211d; font-size: 1rem; font-weight: 800; }
+.download-btn:hover { background: #b8211d; color: #fff; border-color: #b8211d; }
+.copy-btn:disabled, .download-btn:disabled { opacity: .45; cursor: not-allowed; }
+.output-panel pre code { white-space: pre; }
+.generator-form .field > label span { color: #9a8175; font-size: .88em; font-weight: 600; }
+.generator-form .field input:focus-visible, .generator-form .field textarea:focus-visible, .generator-form .field select:focus-visible,
+.type-btn:focus-visible, .copy-btn:focus-visible, .download-btn:focus-visible { outline: 3px solid rgba(239,118,44,.28); outline-offset: 2px; }
+@media(max-width:560px) { .output-actions { width: 100%; } .output-actions button { flex: 1; } }

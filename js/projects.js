@@ -3,7 +3,7 @@
 const projects = [
   {
     name: "Humaymud Chats (V1–V3)",
-    cover: "assets/work-covers/peer-chats.svg",
+    cover: "assets/images/project-covers/peer-chats.svg",
     description: "A peer-to-peer communication platform developed through iterative interface design and connection-protocol improvements.",
     link: "https://smkfarabi-stack.github.io/humaymud-chats-v3/",
     code: "",
@@ -15,7 +15,7 @@ const projects = [
   },
   {
     name: "Humaymud Browser",
-    cover: "assets/work-covers/browser.svg",
+    cover: "assets/images/project-covers/browser.svg",
     description: "A custom browser project exploring browser-engine capabilities, interaction patterns and interface responsiveness.",
     link: "https://github.com/smkfarabi-stack/humaymud-browser",
     code: "https://github.com/smkfarabi-stack/humaymud-browser",
@@ -27,7 +27,7 @@ const projects = [
   },
   {
     name: "Namaz Time BD",
-    cover: "assets/work-covers/namaz-time.svg",
+    cover: "assets/images/project-covers/namaz-time.svg",
     description: "A Bangladesh-focused web application for location-based prayer-time tracking, designed around accessible everyday use.",
     link: "https://smkfarabi-stack.github.io/namaz-time-bd/",
     code: "",
@@ -39,7 +39,7 @@ const projects = [
   },
   {
     name: "Restaurant SaaS & Election System",
-    cover: "assets/work-covers/management-systems.svg",
+    cover: "assets/images/project-covers/management-systems.svg",
     description: "Web-based management applications focused on operational efficiency and automated representative voting.",
     link: "",
     code: "",
@@ -51,7 +51,7 @@ const projects = [
   },
   {
     name: "3rd Year Chemistry Syllabus",
-    cover: "assets/work-covers/chem-syllabus.svg",
+    cover: "assets/images/project-covers/chem-syllabus.svg",
     description: "A chemistry learning resource platform organizing course chapters and study materials into a searchable student-facing interface.",
     link: "https://smkfarabi-stack.github.io/chemistrysyllabus-/",
     code: "https://github.com/smkfarabi-stack/3rd-year-syllabus-student-version",

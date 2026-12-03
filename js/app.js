@@ -94,6 +94,18 @@
   let searchTerm = '';
 
   const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
+  const projectCoverFallback = 'assets/images/project-covers/placeholder.svg';
+  const projectCover = project => project.cover || projectCoverFallback;
+  const bindProjectCoverFallbacks = container => {
+    if (!container) return;
+    $$('.project-card-cover img, .project-thumb img, .work-detail-visual img', container).forEach(image => {
+      image.addEventListener('error', () => {
+        if (image.dataset.fallbackApplied) return;
+        image.dataset.fallbackApplied = 'true';
+        image.src = projectCoverFallback;
+      }, { once: true });
+    });
+  };
   const renderProject = project => {
     const tags = (project.tech || []).map(tag => `<span>${escapeHTML(tag)}</span>`).join('');
     const links = [
@@ -101,13 +113,13 @@
       project.code && project.code !== project.link ? `<a href="${escapeHTML(project.code)}" target="_blank" rel="noopener noreferrer">Source code <i class="bx bx-code-alt"></i></a>` : ''
     ].filter(Boolean).join('');
     return `<article class="project-card" data-category="${escapeHTML(project.category || 'other')}" data-search="${escapeHTML(`${project.name} ${project.description} ${(project.tech || []).join(' ')}`.toLowerCase())}">
-      <div class="project-card-cover"><img src="${escapeHTML(project.cover || '')}" alt="Visual cover for ${escapeHTML(project.name)}" loading="lazy"><span class="project-card-cover-tag">${escapeHTML(project.kind || 'SELECTED PROJECT')}</span><span class="project-card-cover-icon"><i class="${escapeHTML(project.icon || 'bx bx-flask')}"></i></span></div>
+      <div class="project-card-cover"><img src="${escapeHTML(projectCover(project))}" alt="Visual cover for ${escapeHTML(project.name)}" loading="lazy"><span class="project-card-cover-tag">${escapeHTML(project.kind || 'SELECTED PROJECT')}</span><span class="project-card-cover-icon"><i class="${escapeHTML(project.icon || 'bx bx-flask')}"></i></span></div>
       <div class="project-card-copy"><h3>${escapeHTML(project.name)}</h3><p>${escapeHTML(project.description)}</p><div class="project-tags">${tags}</div><div class="project-links">${links || '<span class="project-kind">DETAILS IN CV</span>'}</div></div></article>`;
   };
 
   const projectPreview = $('#project-preview');
   const projectFeature = $('#project-feature');
-  const renderProjectThumb = (project, index) => `<button class="work-tile project-thumb" type="button" data-project-index="${index}" aria-label="View ${escapeHTML(project.name)}" aria-pressed="false"><img src="${escapeHTML(project.cover || '')}" alt="" loading="lazy"><span class="work-tile-shade"></span><span class="work-tile-caption"><small>${escapeHTML(project.kind || 'SELECTED PROJECT')}</small><b>${escapeHTML(project.name)}</b></span><span class="work-tile-number">${String(index + 1).padStart(2, '0')}</span></button>`;
+  const renderProjectThumb = (project, index) => `<button class="work-tile project-thumb" type="button" data-project-index="${index}" aria-label="View ${escapeHTML(project.name)}" aria-pressed="false"><img src="${escapeHTML(projectCover(project))}" alt="" loading="lazy"><span class="work-tile-shade"></span><span class="work-tile-caption"><small>${escapeHTML(project.kind || 'SELECTED PROJECT')}</small><b>${escapeHTML(project.name)}</b></span><span class="work-tile-number">${String(index + 1).padStart(2, '0')}</span></button>`;
   const showProjectFeature = project => {
     if (!projectFeature || !project) return;
     const tags = (project.tech || []).map(tag => `<span>${escapeHTML(tag)}</span>`).join('');
@@ -115,10 +127,12 @@
       project.link ? `<a class="feature-open" href="${escapeHTML(project.link)}" target="_blank" rel="noopener noreferrer">Open project <i class="bx bx-up-right-alt"></i></a>` : '',
       project.code && project.code !== project.link ? `<a class="feature-open feature-source" href="${escapeHTML(project.code)}" target="_blank" rel="noopener noreferrer">Source code <i class="bx bx-code-alt"></i></a>` : ''
     ].filter(Boolean).join('');
-    projectFeature.innerHTML = `<div class="work-detail-visual"><img src="${escapeHTML(project.cover || '')}" alt="Visual cover for ${escapeHTML(project.name)}"></div><div class="work-detail-copy"><div class="feature-eyebrow"><span>${escapeHTML(project.kind || 'SELECTED PROJECT')}</span><i></i><span>SELECTED BUILD</span></div><h3>${escapeHTML(project.name)}</h3><p>${escapeHTML(project.description)}</p><div class="feature-tags">${tags}</div><div class="work-detail-actions">${links || '<span class="feature-open">Project details available on request</span>'}</div></div>`;
+    projectFeature.innerHTML = `<div class="work-detail-visual"><img src="${escapeHTML(projectCover(project))}" alt="Visual cover for ${escapeHTML(project.name)}"></div><div class="work-detail-copy"><div class="feature-eyebrow"><span>${escapeHTML(project.kind || 'SELECTED PROJECT')}</span><i></i><span>SELECTED BUILD</span></div><h3>${escapeHTML(project.name)}</h3><p>${escapeHTML(project.description)}</p><div class="feature-tags">${tags}</div><div class="work-detail-actions">${links || '<span class="feature-open">Project details available on request</span>'}</div></div>`;
+    bindProjectCoverFallbacks(projectFeature);
   };
   if (projectPreview && projectFeature && typeof projects !== 'undefined') {
     projectPreview.innerHTML = projects.map(renderProjectThumb).join('');
+    bindProjectCoverFallbacks(projectPreview);
     const initialProject = projects.findIndex(project => project.featured);
     const selectProject = index => {
       const project = projects[index];
@@ -137,7 +151,10 @@
     });
   } else {
     projectContainers.forEach(container => {
-      if (typeof projects !== 'undefined') container.innerHTML = projects.map(renderProject).join('');
+      if (typeof projects !== 'undefined') {
+        container.innerHTML = projects.map(renderProject).join('');
+        bindProjectCoverFallbacks(container);
+      }
     });
   }
 
@@ -226,14 +243,19 @@
   // Publication archive renderer: only verified entries supplied in publications.js are shown.
   const publicationContainers = [$('#publication-preview'), $('#all-publications')].filter(Boolean);
   const renderPublication = item => {
-    const meta = [item.type, item.year, item.venue].filter(Boolean).map(escapeHTML).join(' · ');
-    return `<article class="publication-card"><div class="pub-mark"><i class="bx bx-file"></i></div><div><div class="pub-meta">${meta || 'RESEARCH OUTPUT'}</div><h3>${escapeHTML(item.name)}</h3><p>${escapeHTML(item.description || '')}</p>${item.link ? `<a class="text-link" href="${escapeHTML(item.link)}" target="_blank" rel="noopener noreferrer">Open source <i class="bx bx-up-right-alt"></i></a>` : ''}</div></article>`;
+    const meta = [item.type || 'Research output', item.year, item.venue].filter(Boolean).map(escapeHTML).join(' · ');
+    return `<article class="publication-card"><div class="pub-card-mark"><span class="pub-mark"><i class="bx bx-file-blank"></i></span><span class="pub-type-label">${escapeHTML(item.type || 'Research output')}</span></div><div class="publication-card-copy"><div class="pub-meta">${meta}</div><h3>${escapeHTML(item.name || 'Untitled research output')}</h3><p>${escapeHTML(item.description || '')}</p>${item.link ? `<a class="text-link" href="${escapeHTML(item.link)}" target="_blank" rel="noopener noreferrer">View DOI / source <i class="bx bx-up-right-alt"></i></a>` : '<span class="publication-no-link">Source link not supplied</span>'}</div></article>`;
   };
   publicationContainers.forEach(container => {
     const items = typeof publications !== 'undefined' ? publications : [];
-    if (items.length) container.innerHTML = items.map(renderPublication).join('');
-    else if (container.id === 'all-publications') container.innerHTML = `<div class="empty-state"><i class="bx bx-book-open"></i><h3>No research outputs listed yet</h3><p>No papers, preprints, posters or conference contributions have been added yet. This archive will be updated when verified research work is ready to share.</p></div>`;
+    if (items.length) {
+      container.innerHTML = items.map(renderPublication).join('');
+    } else if (container.id === 'all-publications') {
+      container.innerHTML = `<div class="publication-empty"><div class="publication-empty-symbol"><i class="bx bx-book-open"></i></div><div class="publication-empty-copy"><span class="empty-kicker">A RECORD IN PROGRESS</span><h3>No verified outputs yet.</h3><p>This archive is reserved for completed and verifiable academic work: papers, preprints, posters, conference contributions and theses. Research interests remain separate from published outputs.</p><a class="button button-dark" href="codegenerator.html"><i class="bx bx-plus"></i> Add a verified entry</a></div></div>`;
+    }
   });
+  const publicationCount = $('#publication-count');
+  if (publicationCount) publicationCount.textContent = String(typeof publications !== 'undefined' ? publications.length : 0);
 
   // Certificate spotlight: the rail shows first-page previews; the chosen document opens large.
   const credentialDialog = $('#credential-dialog');

@@ -1,69 +1,65 @@
 # SMK Farabi — Portfolio
 
-A responsive, static portfolio with a dark editorial visual system, acid-green accents, image-led work galleries and compact academic sections. The layout is inspired by the supplied visual reference: a strong typographic title on the left and a gallery wall of selected work on the right.
+A responsive, static portfolio for chemistry, research, learning notes and digital projects. It runs directly in a modern browser: no build step, package manager, backend or database is required.
 
 ## Open locally
 
-Open `index.html` in a modern browser. No build step, package manager or backend is required. Keep the folder structure intact so local images, certificates, scripts and styles resolve correctly.
+Open `index.html` in a modern browser. Keep the folder structure intact so images, documents, scripts and styles resolve correctly.
 
-## Main sections
+## Main pages
 
-- **Overview:** profile introduction, portrait, contact links and CV download.
-- **Profile:** academic profile, university information and long-term academic direction.
-- **Achievements:** six real certificate / programme items from `assets/certificates/`, displayed as an image-led gallery. Select a card to open its original PDF or image.
-- **Journal:** intentionally empty until real field notes are ready to publish.
-- **Selected coursework:** expandable Part I–IV course archive with live search and year filters.
-- **Toolkit:** scientific software, programming, research-method and collaboration skills.
-- **Projects:** five selected builds displayed as a visual gallery, with a detail panel and available live/source links.
-- **Research:** intentionally empty until documented research work or verified outputs are ready.
-- **Academic community and contact:** current student activities and contact links.
+- `index.html` — profile, academic background, achievements, journal spotlight, projects and contact.
+- `blog.html` — journal archive with expandable long-form field notes.
+- `projects.html` — searchable and filterable project archive.
+- `publications.html` — verified academic output archive. It stays empty until documented work is added.
+- `research.html` — research interests, separate from completed outputs.
+- `codegenerator.html` — generates valid project, publication and journal data objects; snippets can be copied or downloaded.
 
-## Update the portfolio
+## Asset library
 
-### Add or update a project
+All media is grouped by purpose and type under `assets/`:
 
-1. Put the image/cover for the project inside `assets/work-covers/` (SVG, PNG, JPG or WebP works).
-2. Open `js/projects.js` and edit or add an object in the `projects` array.
-3. Set `cover` to the local path, for example `assets/work-covers/my-project.webp`.
-4. Add the project name, honest description, technology tags, category and any real live/source links.
+```text
+assets/
+├── audio/                         # Audio assets
+├── documents/
+│   ├── certificates/              # Original certificate PDFs
+│   └── cv/                        # Curriculum vitae
+├── fonts/                         # Optional local font files
+├── icons/                         # Site icons and favicon
+├── images/
+│   ├── backgrounds/               # Background artwork
+│   ├── certificates/              # Certificate preview images
+│   ├── journal/                   # Journal cover images
+│   ├── profile/                   # Profile / portrait imagery
+│   └── project-covers/            # Project cover artwork
+└── videos/
+    └── journal/                   # Journal video covers
+```
 
-The same project data powers the homepage gallery and `projects.html`. The homepage shows all projects as a card wall; selecting one updates the detail panel. In the project archive, cards include the cover, description, tags and links.
+## Add or update content
 
-The current SVG covers are designed title artworks, not screenshots of the actual applications. Replace a cover with a real project screenshot whenever you have a suitable image.
+### Journal
 
-### Add an achievement or certificate
+Use `codegenerator.html` → **Blog post**, generate an object and paste it into the `posts` array in `js/posts.js`. Put local image covers in `assets/images/journal/` and videos in `assets/videos/journal/`. Set `featured: true` on the entry to highlight on the homepage. See `BLOG-GUIDE.md` for details.
 
-1. Place the original PDF or image and its preview image in `assets/certificates/`.
-2. In `index.html`, duplicate one `.certificate-thumb` button inside `.achievement-gallery`.
-3. Update its `data-certificate-title`, `data-certificate-issuer`, `data-certificate-date`, `data-certificate-type`, `data-certificate-src` and `data-certificate-preview` values.
-4. Replace the visible thumbnail image, accessible `alt` text, small category label and card title.
+### Projects
 
-Use `data-certificate-type="pdf"` for PDFs and `data-certificate-type="image"` for image credentials. Selecting a card updates the details panel; selecting that panel opens the original credential.
+Put cover artwork in `assets/images/project-covers/`. Generate a Project object or edit `js/projects.js` directly. The generated object includes the `name`, `cover`, `description`, `link`, `code`, `tech`, `icon`, `category`, `kind` and `featured` fields used by the project archive.
 
-### Add a journal entry later
+### Publications
 
-Keep `js/posts.js` as `const posts = [];` while there are no finished entries. When you are ready, use `codegenerator.html` or follow `BLOG-GUIDE.md`, then add the real post object to the array. The Journal sections will automatically render the entry; until then they show an empty state.
+Only add verified papers, posters, preprints, conference contributions or theses to `js/publications.js`. A DOI/source link is useful but optional. Research interests should remain on `research.html`, not be listed as completed outputs.
 
-### Add research later
+### Certificates, CV and profile images
 
-The Research and Publications pages are intentionally empty for now. Only add a documented project, poster, paper, preprint or academic contribution once you have real material and accurate details. Add verified outputs to `js/publications.js`.
+- Original certificate PDFs: `assets/documents/certificates/`
+- Certificate preview images: `assets/images/certificates/`
+- CV: `assets/documents/cv/SMK-Farabi-CV.pdf`
+- Profile images: `assets/images/profile/`
 
-### Update the CV and portrait
-
-- Replace `assets/SMK-Farabi-CV.pdf` with an updated file using the same filename.
-- `assets/images/pic1.jpg` is the homepage portrait.
-- `assets/images/pic2.jpg` is retained as an additional portrait for future use.
-
-## Included interactions
-
-- Responsive mobile navigation and active-section indication.
-- Scroll progress and reduced-motion-aware reveal animations.
-- Interactive project and achievement galleries.
-- Searchable, filterable coursework and project archive.
-- Certificate PDF/image preview dialog.
-- Copy-email control and mailto contact form (no backend and no message storage).
-- Downloadable CV PDF.
+When replacing a file, keep its filename or update every reference to it in the HTML/data files.
 
 ## Deployment
 
-This is a static website. It can be deployed to GitHub Pages, Cloudflare Pages, Netlify or another static host. Upload the full folder with the original paths unchanged.
+This is a static website and can be deployed to GitHub Pages, Cloudflare Pages, Netlify or another static host. Upload the complete `my-portfolio-main` folder and preserve the directory structure.
