@@ -101,14 +101,45 @@
       project.code && project.code !== project.link ? `<a href="${escapeHTML(project.code)}" target="_blank" rel="noopener noreferrer">Source code <i class="bx bx-code-alt"></i></a>` : ''
     ].filter(Boolean).join('');
     return `<article class="project-card" data-category="${escapeHTML(project.category || 'other')}" data-search="${escapeHTML(`${project.name} ${project.description} ${(project.tech || []).join(' ')}`.toLowerCase())}">
-      <div class="project-card-top"><span class="project-kind">${escapeHTML(project.kind || 'SELECTED PROJECT')}</span><span class="project-icon"><i class="${escapeHTML(project.icon || 'bx bx-flask')}"></i></span></div>
-      <h3>${escapeHTML(project.name)}</h3><p>${escapeHTML(project.description)}</p><div class="project-tags">${tags}</div>
-      <div class="project-links">${links || '<span class="project-kind">DETAILS IN CV</span>'}</div></article>`;
+      <div class="project-card-cover"><img src="${escapeHTML(project.cover || '')}" alt="Visual cover for ${escapeHTML(project.name)}" loading="lazy"><span class="project-card-cover-tag">${escapeHTML(project.kind || 'SELECTED PROJECT')}</span><span class="project-card-cover-icon"><i class="${escapeHTML(project.icon || 'bx bx-flask')}"></i></span></div>
+      <div class="project-card-copy"><h3>${escapeHTML(project.name)}</h3><p>${escapeHTML(project.description)}</p><div class="project-tags">${tags}</div><div class="project-links">${links || '<span class="project-kind">DETAILS IN CV</span>'}</div></div></article>`;
   };
 
-  projectContainers.forEach(container => {
-    if (typeof projects !== 'undefined') container.innerHTML = projects.map(renderProject).join('');
-  });
+  const projectPreview = $('#project-preview');
+  const projectFeature = $('#project-feature');
+  const renderProjectThumb = (project, index) => `<button class="work-tile project-thumb" type="button" data-project-index="${index}" aria-label="View ${escapeHTML(project.name)}" aria-pressed="false"><img src="${escapeHTML(project.cover || '')}" alt="" loading="lazy"><span class="work-tile-shade"></span><span class="work-tile-caption"><small>${escapeHTML(project.kind || 'SELECTED PROJECT')}</small><b>${escapeHTML(project.name)}</b></span><span class="work-tile-number">${String(index + 1).padStart(2, '0')}</span></button>`;
+  const showProjectFeature = project => {
+    if (!projectFeature || !project) return;
+    const tags = (project.tech || []).map(tag => `<span>${escapeHTML(tag)}</span>`).join('');
+    const links = [
+      project.link ? `<a class="feature-open" href="${escapeHTML(project.link)}" target="_blank" rel="noopener noreferrer">Open project <i class="bx bx-up-right-alt"></i></a>` : '',
+      project.code && project.code !== project.link ? `<a class="feature-open feature-source" href="${escapeHTML(project.code)}" target="_blank" rel="noopener noreferrer">Source code <i class="bx bx-code-alt"></i></a>` : ''
+    ].filter(Boolean).join('');
+    projectFeature.innerHTML = `<div class="work-detail-visual"><img src="${escapeHTML(project.cover || '')}" alt="Visual cover for ${escapeHTML(project.name)}"></div><div class="work-detail-copy"><div class="feature-eyebrow"><span>${escapeHTML(project.kind || 'SELECTED PROJECT')}</span><i></i><span>SELECTED BUILD</span></div><h3>${escapeHTML(project.name)}</h3><p>${escapeHTML(project.description)}</p><div class="feature-tags">${tags}</div><div class="work-detail-actions">${links || '<span class="feature-open">Project details available on request</span>'}</div></div>`;
+  };
+  if (projectPreview && projectFeature && typeof projects !== 'undefined') {
+    projectPreview.innerHTML = projects.map(renderProjectThumb).join('');
+    const initialProject = projects.findIndex(project => project.featured);
+    const selectProject = index => {
+      const project = projects[index];
+      if (!project) return;
+      $$('.project-thumb', projectPreview).forEach((button, buttonIndex) => {
+        const selected = buttonIndex === index;
+        button.classList.toggle('is-selected', selected);
+        button.setAttribute('aria-pressed', String(selected));
+      });
+      showProjectFeature(project);
+    };
+    selectProject(initialProject >= 0 ? initialProject : 0);
+    projectPreview.addEventListener('click', event => {
+      const button = event.target.closest('.project-thumb');
+      if (button) selectProject(Number(button.dataset.projectIndex));
+    });
+  } else {
+    projectContainers.forEach(container => {
+      if (typeof projects !== 'undefined') container.innerHTML = projects.map(renderProject).join('');
+    });
+  }
 
   const applyProjectFilters = () => {
     const allCards = $$('.project-card');
@@ -201,8 +232,158 @@
   publicationContainers.forEach(container => {
     const items = typeof publications !== 'undefined' ? publications : [];
     if (items.length) container.innerHTML = items.map(renderPublication).join('');
-    else if (container.id === 'all-publications') container.innerHTML = `<div class="empty-state"><i class="bx bx-book-open"></i><h3>No research outputs listed yet</h3><p>The supplied CV describes research interests but does not list papers, preprints or conference publications. This archive is ready for verified work to be added when available.</p></div>`;
+    else if (container.id === 'all-publications') container.innerHTML = `<div class="empty-state"><i class="bx bx-book-open"></i><h3>No research outputs listed yet</h3><p>No papers, preprints, posters or conference contributions have been added yet. This archive will be updated when verified research work is ready to share.</p></div>`;
   });
+
+  // Certificate spotlight: the rail shows first-page previews; the chosen document opens large.
+  const credentialDialog = $('#credential-dialog');
+  const credentialTitle = $('#credential-dialog-title');
+  const credentialMeta = $('#credential-dialog-meta');
+  const credentialLink = $('#credential-dialog-link');
+  const credentialMedia = $('#credential-dialog-media');
+  const credentialClose = $('#credential-dialog-close');
+  const certificateButtons = $$('.certificate-thumb');
+  const certificateFeature = $('#certificate-feature');
+  const closeCredentialDialog = () => {
+    if (credentialDialog?.open) credentialDialog.close();
+  };
+  const openCertificate = certificate => {
+    const { certificateTitle, certificateIssuer, certificateDate, certificateType, certificateSrc } = certificate;
+    if (!certificateSrc) return;
+    if (!credentialDialog || !credentialTitle || !credentialMeta || !credentialLink || !credentialMedia) {
+      window.open(certificateSrc, '_blank', 'noopener');
+      return;
+    }
+    credentialTitle.textContent = certificateTitle || 'Credential';
+    credentialMeta.textContent = [certificateIssuer, certificateDate].filter(Boolean).join(' · ');
+    credentialLink.href = certificateSrc;
+    credentialMedia.replaceChildren();
+    const media = document.createElement(certificateType === 'pdf' ? 'iframe' : 'img');
+    if (certificateType === 'pdf') {
+      media.src = `${certificateSrc}#view=FitH`;
+      media.title = certificateTitle || 'Certificate preview';
+    } else {
+      media.src = certificateSrc;
+      media.alt = certificateTitle || 'Certificate preview';
+    }
+    credentialMedia.append(media);
+    credentialDialog.showModal();
+  };
+  const selectCertificate = button => {
+    if (!button || !certificateFeature) return;
+    certificateButtons.forEach(item => {
+      const selected = item === button;
+      item.classList.toggle('is-selected', selected);
+      item.setAttribute('aria-pressed', String(selected));
+    });
+    const { certificateTitle, certificateIssuer, certificateDate, certificatePreview, certificateType, certificateSrc } = button.dataset;
+    certificateFeature.dataset.certificateTitle = certificateTitle || '';
+    certificateFeature.dataset.certificateIssuer = certificateIssuer || '';
+    certificateFeature.dataset.certificateDate = certificateDate || '';
+    certificateFeature.dataset.certificateType = certificateType || '';
+    certificateFeature.dataset.certificateSrc = certificateSrc || '';
+    certificateFeature.innerHTML = `<div class="feature-media"><img src="${escapeHTML(certificatePreview || '')}" alt="First-page preview of ${escapeHTML(certificateTitle || 'certificate')}"></div><div class="feature-copy"><div class="feature-eyebrow"><span>${certificateType === 'pdf' ? 'PDF · FIRST PAGE' : 'IMAGE CERTIFICATE'}</span><i></i><span>SELECTED</span></div><h3>${escapeHTML(certificateTitle || 'Certificate')}</h3><p>${escapeHTML([certificateIssuer, certificateDate].filter(Boolean).join(' · '))}</p><span class="feature-open">Open original <i class="bx bx-up-right-arrow-alt"></i></span></div>`;
+  };
+  certificateButtons.forEach(button => button.addEventListener('click', () => selectCertificate(button)));
+  if (certificateFeature) {
+    selectCertificate($('.certificate-thumb.is-selected') || certificateButtons[0]);
+    const openSelectedCertificate = () => openCertificate(certificateFeature.dataset);
+    certificateFeature.addEventListener('click', openSelectedCertificate);
+    certificateFeature.addEventListener('keydown', event => {
+      if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openSelectedCertificate(); }
+    });
+  }
+  credentialClose?.addEventListener('click', closeCredentialDialog);
+  credentialDialog?.addEventListener('click', event => {
+    const bounds = credentialDialog.getBoundingClientRect();
+    if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) closeCredentialDialog();
+  });
+
+  // Field-note preview: data lives in js/posts.js so a new post only needs one object.
+  const recentPosts = $('#recent-posts');
+  const featuredPost = $('#featured-post');
+  const formatPostDate = value => {
+    const date = new Date(`${value}T12:00:00`);
+    return Number.isNaN(date.getTime()) ? String(value || '') : new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric', year: 'numeric' }).format(date);
+  };
+  const postHref = post => post.link || `blog.html#${encodeURIComponent(post.id || '')}`;
+  if (typeof posts !== 'undefined' && (recentPosts || featuredPost)) {
+    const sortedPosts = [...posts].sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+    const featured = sortedPosts.find(post => post.featured) || sortedPosts[0];
+    const latest = sortedPosts.filter(post => post !== featured).slice(0, 3);
+    if (recentPosts) {
+      recentPosts.innerHTML = latest.map(post => `<a class="recent-post" href="${escapeHTML(postHref(post))}" ${post.link ? 'target="_blank" rel="noopener noreferrer"' : ''}><div class="recent-post-meta"><span>${escapeHTML(post.category || 'Field note')}</span><i></i><span>${escapeHTML(formatPostDate(post.date))}</span></div><h3>${escapeHTML(post.title)}</h3><p>${escapeHTML(post.excerpt)}</p><span class="recent-post-arrow"><i class="bx bx-right-arrow-alt"></i></span></a>`).join('') || '<p class="body-copy">New field notes are in progress.</p>';
+    }
+    if (featuredPost && featured) {
+      const hasImage = featured.mediaType === 'image' && featured.mediaUrl;
+      featuredPost.classList.toggle('has-media', Boolean(hasImage));
+      if (hasImage) {
+        const safeUrl = encodeURI(String(featured.mediaUrl)).replace(/["'\\]/g, char => encodeURIComponent(char));
+        featuredPost.style.setProperty('--post-image', `url("${safeUrl}")`);
+      }
+      featuredPost.innerHTML = `${featured.mediaType === 'video' ? '<span class="featured-note-video"><i class="bx bx-play"></i></span>' : ''}<div class="featured-note-meta"><span>FEATURED / ${escapeHTML(featured.category || 'Field note')}</span><i></i><span>${escapeHTML(formatPostDate(featured.date))}</span></div><h3>${escapeHTML(featured.title)}</h3><p>${escapeHTML(featured.excerpt)}</p><a class="button" href="${escapeHTML(postHref(featured))}" ${featured.link ? 'target="_blank" rel="noopener noreferrer"' : ''}>Read the note <i class="bx bx-right-arrow-alt"></i></a>`;
+    }
+  }
+
+  // Journal spotlight on the home page.
+  const journalPreview = $('#journal-preview');
+  const journalFeature = $('#journal-feature');
+  if (typeof posts !== 'undefined' && journalPreview && journalFeature) {
+    const orderedPosts = [...posts].sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+    if (!orderedPosts.length) {
+      journalPreview.innerHTML = '';
+      journalFeature.innerHTML = `<div class="empty-feature"><span class="empty-orbit"><i class="bx bx-notepad"></i></span><span class="empty-kicker">FIELD NOTES / 000</span><h3>No entries published yet.</h3><p>This space will be updated when a finished journal entry is ready to share.</p><a class="text-link" href="codegenerator.html">Journal workspace <i class="bx bx-up-right-alt"></i></a></div>`;
+    } else {
+      journalPreview.innerHTML = orderedPosts.map((post, index) => `<button class="showcase-thumb journal-thumb" type="button" data-post-index="${index}" aria-pressed="false"><span class="showcase-thumb-number">${String(index + 1).padStart(2, '0')}</span><span><small>${escapeHTML(post.category || 'Field note')} · ${escapeHTML(formatPostDate(post.date))}</small><b>${escapeHTML(post.title)}</b></span></button>`).join('');
+    }
+    const selectJournalPost = index => {
+      const post = orderedPosts[index];
+      if (!post) return;
+      $$('.journal-thumb', journalPreview).forEach((button, buttonIndex) => {
+        const selected = buttonIndex === index;
+        button.classList.toggle('is-selected', selected);
+        button.setAttribute('aria-pressed', String(selected));
+      });
+      const hasJournalImage = post.mediaType === 'image' && String(post.mediaUrl || '').trim();
+      const imageSource = post.mediaSource || post.link || postHref(post);
+      const visual = hasJournalImage
+        ? `<div class="feature-visual"><img src="${escapeHTML(post.mediaUrl)}" alt="${escapeHTML(post.mediaAlt || post.title || 'Journal image')}" loading="lazy" referrerpolicy="no-referrer"><div class="feature-image-error" hidden><strong>Image could not be loaded.</strong><a href="${escapeHTML(imageSource)}" target="_blank" rel="noopener noreferrer">Open original source <i class="bx bx-up-right-arrow-alt"></i></a></div></div>`
+        : `<div class="feature-visual"><div class="feature-art-word">Notes<span>FIELD JOURNAL</span></div></div>`;
+      const link = post.link ? `<a class="feature-open" href="${escapeHTML(post.link)}" target="_blank" rel="noopener noreferrer">Read article <i class="bx bx-up-right-arrow-alt"></i></a>` : `<a class="feature-open" href="${escapeHTML(postHref(post))}">Read field note <i class="bx bx-right-arrow-alt"></i></a>`;
+      journalFeature.innerHTML = `${visual}<div class="feature-copy"><div class="feature-eyebrow"><span>${escapeHTML(post.category || 'Field note')}</span><i></i><span>${escapeHTML(formatPostDate(post.date))}</span></div><h3>${escapeHTML(post.title)}</h3><p>${escapeHTML(post.excerpt)}</p>${link}</div>`;
+      const journalImage = journalFeature.querySelector('.feature-visual img');
+      if (journalImage) journalImage.addEventListener('error', () => {
+        journalImage.hidden = true;
+        const fallback = journalFeature.querySelector('.feature-image-error');
+        if (fallback) fallback.hidden = false;
+      }, { once: true });
+    };
+    if (orderedPosts.length) {
+      selectJournalPost(Math.max(0, orderedPosts.findIndex(post => post.featured)));
+      journalPreview.addEventListener('click', event => {
+        const button = event.target.closest('.journal-thumb');
+        if (button) selectJournalPost(Number(button.dataset.postIndex));
+      });
+    }
+  }
+
+  // Research spotlight: directions are intentionally framed as interests, not claims of completed work.
+  const researchShowcase = $('#research-showcase');
+  const researchFeature = $('#research-feature');
+  const researchButtons = $$('.research-thumb');
+  if (researchShowcase && researchFeature && researchButtons.length) {
+    const selectResearchDirection = button => {
+      if (!button) return;
+      researchButtons.forEach(item => item.classList.toggle('is-selected', item === button));
+      const tags = String(button.dataset.researchTags || '').split('|').filter(Boolean).map(tag => `<span>${escapeHTML(tag)}</span>`).join('');
+      researchFeature.innerHTML = `<div class="feature-visual research-visual"><span class="research-feature-icon"><i class="${escapeHTML(button.dataset.researchIcon || 'bx bx-atom')}"></i></span></div><div class="feature-copy"><div class="feature-eyebrow"><span>${escapeHTML(button.dataset.researchIndex || 'RESEARCH')}</span><i></i><span>ACADEMIC DIRECTION</span></div><h3>${escapeHTML(button.dataset.researchTitle || '')}</h3><p>${escapeHTML(button.dataset.researchCopy || '')}</p><div class="feature-tags">${tags}</div></div>`;
+    };
+    selectResearchDirection($('.research-thumb.is-selected') || researchButtons[0]);
+    researchShowcase.addEventListener('click', event => {
+      const button = event.target.closest('.research-thumb');
+      if (button) selectResearchDirection(button);
+    });
+  }
 
   // Clipboard helper and small accessible toast
   let toastTimer;
