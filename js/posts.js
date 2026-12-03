@@ -11,7 +11,7 @@ const posts = [
     category: "scientific post",
     date: "2026-04-11",
     readTime: "10min",
-    featured: true,
+    featured: 0,
     mediaType: "image",
     mediaUrl: "assets/okj.jpeg",
     mediaAlt: "Diagram showing the DNA replication fork and DNA polymerase proofreading",
