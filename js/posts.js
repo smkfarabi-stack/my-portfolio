@@ -27,7 +27,7 @@ const posts = [
     readTime: "3",
     featured: true,
     mediaType: "image",
-    mediaUrl: "assets/okj2.jpeg"",
+    mediaUrl: "assets/okj2.jpeg",
     link: ""
   }
 ];
