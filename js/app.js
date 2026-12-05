@@ -187,59 +187,6 @@
   applyProjectFilters();
 
 
-  // Selected coursework archive: year filters and live search.
-  const courseCards = $$('.course-card');
-  const courseFilterButtons = $$('.course-filter-btn');
-  const courseSearchInput = $('#course-search');
-  const courseGroups = $$('[data-course-group]');
-  const courseEmptyState = $('#course-empty-state');
-  const courseResultCount = $('#course-result-count');
-  const courseResultLabel = $('#course-result-label');
-  let activeCourseYear = 'all';
-  let courseSearchTerm = '';
-
-  const applyCourseFilters = () => {
-    let visibleCount = 0;
-    courseCards.forEach(card => {
-      const matchesYear = activeCourseYear === 'all' || card.dataset.courseYear === activeCourseYear;
-      const matchesSearch = !courseSearchTerm || (card.dataset.search || card.textContent.toLowerCase()).toLowerCase().includes(courseSearchTerm);
-      const visible = matchesYear && matchesSearch;
-      card.classList.toggle('is-hidden', !visible);
-      if (visible) visibleCount += 1;
-    });
-    courseGroups.forEach(group => {
-      const hasVisible = $$('.course-card:not(.is-hidden)', group).length > 0;
-      group.hidden = !hasVisible;
-      // Keep the archive compact by default; expand matching groups during filtering/search.
-      if (courseSearchTerm || activeCourseYear !== 'all') {
-        group.open = hasVisible;
-      } else {
-        group.open = group.dataset.courseGroup === '3';
-      }
-    });
-    if (courseResultCount) courseResultCount.textContent = String(visibleCount);
-    if (courseResultLabel) {
-      const yearLabel = activeCourseYear === 'all' ? 'all academic years' : `Part ${['I', 'II', 'III', 'IV'][Number(activeCourseYear) - 1]}`;
-      courseResultLabel.textContent = `Showing ${visibleCount} ${visibleCount === 1 ? 'course' : 'courses'} · ${yearLabel}`;
-    }
-    if (courseEmptyState) courseEmptyState.hidden = visibleCount !== 0;
-  };
-
-  courseFilterButtons.forEach(button => button.addEventListener('click', () => {
-    activeCourseYear = button.dataset.courseFilter || 'all';
-    courseFilterButtons.forEach(item => {
-      const active = item === button;
-      item.classList.toggle('active', active);
-      item.setAttribute('aria-pressed', String(active));
-    });
-    applyCourseFilters();
-  }));
-  if (courseSearchInput) courseSearchInput.addEventListener('input', () => {
-    courseSearchTerm = courseSearchInput.value.trim().toLowerCase();
-    applyCourseFilters();
-  });
-  if (courseCards.length) applyCourseFilters();
-
   // Publication archive renderer: only verified entries supplied in publications.js are shown.
   const publicationContainers = [$('#publication-preview'), $('#all-publications')].filter(Boolean);
   const renderPublication = item => {
